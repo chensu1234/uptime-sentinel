@@ -1,0 +1,97 @@
+# uptime-sentinel 端点配置文件
+# 请根据实际环境修改以下配置
+
+# ===========================================
+# 全局设置
+# ===========================================
+check_interval: 60        # 检测间隔 (秒)
+timeout: 10              # 连接超时 (秒)
+retries: 3               # 失败重试次数
+retry_interval: 5        # 重试间隔 (秒)
+
+# 目录配置
+log_dir: ./log           # 日志目录
+report_dir: ./report     # 报告目录
+
+# 告警设置
+webhook_url: ""          # Webhook URL (可选)
+webhook_timeout: 5       # Webhook 超时 (秒)
+
+# ===========================================
+# 端点定义
+# ===========================================
+endpoints:
+
+  # -----------------------------------------
+  # ICMP Ping 检测
+  # -----------------------------------------
+  - name: Google DNS
+    type: icmp
+    host: 8.8.8.8
+    enabled: true
+
+  - name: Cloudflare DNS
+    type: icmp
+    host: 1.1.1.1
+    enabled: true
+
+  # -----------------------------------------
+  # HTTP/HTTPS 检测
+  # -----------------------------------------
+  - name: GitHub API
+    type: http
+    url: https://api.github.com/health
+    expected_status: 200
+    warning_threshold: 1000
+    critical_threshold: 3000
+    enabled: true
+
+  - name: Google
+    type: http
+    url: https://www.google.com
+    expected_status: 200
+    warning_threshold: 500
+    critical_threshold: 2000
+    enabled: false
+
+  - name: My API Health
+    type: http
+    url: https://httpbin.org/status/200
+    method: GET
+    expected_status: 200
+    expected_pattern: ""
+    enabled: true
+
+  # -----------------------------------------
+  # TCP 端口检测
+  # -----------------------------------------
+  - name: SSH Server
+    type: tcp
+    host: github.com
+    port: 22
+    timeout: 5
+    enabled: false
+
+  - name: HTTP Port
+    type: tcp
+    host: httpbin.org
+    port: 80
+    timeout: 5
+    enabled: false
+
+  # -----------------------------------------
+  # 带认证的 HTTP 检测
+  # -----------------------------------------
+  # - name: Private API
+  #   type: http
+  #   url: https://api.example.com/health
+  #   method: POST
+  #   headers:
+  #     Content-Type: "application/json"
+  #     Authorization: "Bearer YOUR_TOKEN_HERE"
+  #   body: '{"service":"uptime-check"}'
+  #   expected_status: 200
+  #   expected_pattern: '"status":"ok"'
+  #   warning_threshold: 500
+  #   critical_threshold: 2000
+  #   enabled: false
